@@ -1807,6 +1807,13 @@ async function showSwapDetail(id){
     <button class="btn btn-sm" style="margin-top:10px;width:100%;justify-content:center" onclick="viewAssignments('${id}')"><i class="ti ti-eye"></i> View assignments (organiser only)</button>
     <button class="btn btn-sm" style="margin-top:8px;width:100%;justify-content:center" onclick="resendSwapEmails('${id}')"><i class="ti ti-mail"></i> Resend emails to people who didn't get one</button>`}
     <div class="lbl">Settings</div>
+    ${!swap.started?`<div class="card" style="padding:1rem;margin-bottom:12px">
+      <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:8px">Spending limit</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="text" id="budget-input" value="${esc(swap.budget||'')}" placeholder="e.g. £20 or leave blank" style="flex:1;font-size:13px"/>
+        <button class="btn btn-sm btn-primary" onclick="updateSpendingLimit('${id}')">Save</button>
+      </div>
+    </div>`:''}
     <div class="card" style="padding:1rem">
       <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:8px">Reveal date</div>
       <div style="display:flex;gap:8px;align-items:center">
@@ -2091,6 +2098,15 @@ async function addExclusion(swapId){
   const {error}=await sb.from('swap_exclusions').insert({id:uid(),swap_id:swapId,giver_id:g,receiver_id:r});
   if(error){toast(error.code==='23505'?'That exclusion is already set':'Could not add. Please try again.');return;}
   renderExclusions(swapId);
+}
+
+// Organiser changes the spending limit (only before the swap starts)
+async function updateSpendingLimit(swapId){
+  const budget=document.getElementById('budget-input').value.trim()||null;
+  const {error}=await sb.from('surprise_swaps').update({budget}).eq('id',swapId);
+  if(error){toast('Could not save. Please try again.');return;}
+  toast('Spending limit saved ✓');
+  showSwapDetail(swapId);
 }
 
 async function removeExclusion(exclId, swapId){
